@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#00583d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EcoQuiz — Tratolixo</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F2EC;--surface:#EDE9DF;--surface2:#E4DFD4;
+    --text:#1a2e1a;--muted:#6b7c6b;
+    --red:#DC2626;--green:#3a7d1e;--gold:#B45309;
+    --brand:#8dc63f;--brand-dark:#00583d;--brand-glow:rgba(0,88,61,0.15);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    touch-action:pan-y;user-select:none;height:100dvh;
+  }
+
+  /* SCREENS */
+  .screen{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto;}
+  .screen.active{display:flex;}
+
+  /* LOGO TRATOLIXO */
+  .logo-trato{
+    height:48px;
+    margin-bottom:16px;
+    background-image:url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzNzkgMTA0Ij4KICA8IS0tIEdlbmVyYXRvcjogQWRvYmUgSWxsdXN0cmF0b3IgMzAuMS4wLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogMi4xLjEgQnVpbGQgMTM2KSAgLS0+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5zdDAgewogICAgICAgIGZpbGw6ICM4ZGM2M2Y7CiAgICAgIH0KCiAgICAgIC5zdDEgewogICAgICAgIGZpbGw6ICMwMDU4M2Q7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0zNC4xLDY0LjhjLS45LDEuOS0xLjQsMy45LTEuNCw2LjF2M2g4LjR2LTNjMC0yLjIuNy00LDItNS40czMuMi0yLDUuNS0yLDQuMi43LDUuNSwyYzEuMywxLjQsMiwzLjIsMiw1LjR2M2g4LjR2LTNjMC0yLjEtLjUtNC4yLTEuNC02LjEtLjktMS45LTIuMi0zLjYtMy45LTUsMS43LTEuNCwyLjktMywzLjktNC45LjktMS45LDEuNC0zLjksMS40LTYuMXYtM2gtOC40djNjMCwyLjItLjcsNC0yLDUuNC0xLjMsMS40LTMuMiwyLTUuNSwycy00LjItLjctNS41LTJjLTEuMy0xLjQtMi0zLjItMi01LjR2LTNoLTguNHYzYzAsMi4yLjUsNC4yLDEuNCw2LjEuOSwxLjksMi4yLDMuNSwzLjksNC45LTEuNywxLjQtMi45LDMtMy45LDVaIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTI4LjYsMTIuMnMuMSwwLC4yLS4xYzUuNy0yLjUsMTIuMS0zLjksMTguNy00aDMuMWMuNywwLDEuNC4xLDIuMi4yaC4zYzguNC45LDE2LjIsNCwyMi43LDguN2w0LjctNi45Yy4zLS40LjgtLjYsMS4yLS41LjUuMS44LjUuOSwxbDIuOSwxNi4xLDIsMTEuM2MwLC40LDAsLjctLjMsMS0uMi4zLS42LjQtLjkuNGwtMTIuNy0uNy0xNC4zLS44Yy0uNSwwLS45LS4zLTEuMS0uOC0uMi0uNCwwLTEsLjMtMS4zbDUuOS01LjZjLTMuNy0yLjQtOC00LTEyLjUtNC42LTEuNCwwLTIuOC0uMi00LjMtLjEtMTcsLjItMzAuNiwxNC4xLTMwLjUsMzEuMS4yLDE3LDE0LjEsMzAuNiwzMS4xLDMwLjUsMTctLjIsMzAuNi0xNC4xLDMwLjUtMzEuMSwwLTEuNS0uMi0yLjktLjQtNC40bDE2LjQtNi4yYy43LDMuMiwxLjEsNi42LDEuMiwxMC4xLjMsMjYuNS0yMSw0OC4yLTQ3LjUsNDguNEMyMS45LDEwNC4yLjIsODIuOSwwLDU2LjQtLjIsMzYuNywxMS42LDE5LjYsMjguNSwxMi4xIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTQ4LjcsNDcuOGMyLjgsMCw1LTIuMiw1LTVzLTIuMi01LTUtNS01LDIuMi01LDUsMi4yLDUsNSw1WiIvPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNjAuOSwzNS4wMmM0LjksMCw2LjksNS4zLDYuOSwxMC40cy0yLjYsMTAuNS02LjksMTAuNS03LjEtNC41LTcuMS0xMC40LDItMTAuNCw3LjEtMTAuNE0zNjEuMywyNy4zMmMtMTEuMiwwLTE4LjYsNy4yLTE4LjYsMTguNXM3LjgsMTcuOSwxOCwxNy45LDE4LjMtNS44LDE4LjMtMTguNS03LjEtMTcuOC0xNy43LTE3LjhNMzA1LjUsMjguMTJsMTEuNSwxNy0xMS44LDE3LjdoMTEuOWwzLjMtNi4yYy45LTEuNywxLjgtMy40LDIuNi01LjNoLjJjLjksMS44LDEuNywzLjUsMi43LDUuM2wzLjUsNi4yaDEyLjJsLTExLjYtMTguMiwxMS40LTE2LjVoLTExLjdsLTMuMSw1LjdjLS45LDEuNy0xLjgsMy40LTIuNyw1LjNoLS4xYy0uOS0xLjctMS44LTMuNC0yLjgtNS4ybC0zLjQtNS44aC0xMi4xWk0yOTUuNCwxMy4xMmMtMy41LDAtNS43LDIuMy01LjcsNS40czIuMiw1LjQsNS42LDUuNCw1LjgtMi40LDUuOC01LjQtMi4yLTUuNC01LjctNS40Wk0zMDAuNywyOC4xMmgtMTAuOHYzNC43aDEwLjhWMjguMTJaTTI3MC40LDYyLjgyaDEwLjhWMTIuNDJoLTEwLjh2NTAuNFoiLz4KICA8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjQ1LjcsMzUuMDJjNC45LDAsNi45LDUuMyw2LjksMTAuNHMtMi42LDEwLjUtNi45LDEwLjUtNy4xLTQuNS03LjEtMTAuNCwyLTEwLjQsNy4xLTEwLjRNMjQ2LDI3LjMyYy0xMS4yLDAtMTguNiw3LjItMTguNiwxOC41czcuOCwxNy45LDE4LDE3LjksMTguMy01LjgsMTguMy0xOC41LTcuMS0xNy44LTE3LjctMTcuOE0yMDUuMiwyMS42MnY2LjVoLTQuNnY4aDQuNnYxNC4yYzAsNC45LDEsOC4yLDMsMTAuMywxLjgsMS44LDQuNywzLDguMiwzczUuNi0uNCw3LS45di04LjJjLTEuMS4yLTEuOC4zLTMuMy4zLTMuMiwwLTQuMy0xLjktNC4zLTYuMXYtMTIuNmg3Ljd2LThoLTcuN3YtOS40bC0xMC42LDIuOVpNMTg1LjMsNTAuMjJjMCwuNiwwLDEuMy0uMiwxLjgtLjcsMi4yLTMsNC01LjYsNHMtNC4zLTEuMy00LjMtNC4xYzAtNC4xLDQuNC01LjUsMTAuMS01LjV2My44Wk0xOTUuNyw0Mi4zMmMwLTguMi0zLjYtMTUtMTUuMi0xNXMtMTEuMSwxLjgtMTMuNSwzLjFsMiw3YzIuMy0xLjQsNi0yLjYsOS42LTIuNiw1LjMsMCw2LjMsMi42LDYuMyw0LjV2LjRjLTEyLjMsMC0yMC40LDQuMy0yMC40LDEzLjNzNC4yLDEwLjYsMTEuMiwxMC42LDcuNy0xLjUsOS45LTQuM2guMmwuNiwzLjVoOS43Yy0uNC0xLjktLjYtNS4xLS42LTguNHYtMTIuMWguMlpNMTQwLjYsNjIuODJoMTAuOHYtMTcuNmMwLS45LDAtMS43LjItMi40LjctMy4zLDMuNC01LjUsNy40LTUuNXMyLjEuMSwyLjkuM3YtMTAuMmMtLjgtLjEtMS4zLS4yLTIuMy0uMi0zLjQsMC03LjYsMi4xLTkuNCw3LjJoLS4zbC0uNC02LjRoLTkuMmMuMiwzLC4zLDYuMy4zLDExLjR2MjMuNFpNMTE2LjEsMjEuNjJ2Ni41aC00LjZ2OGg0LjZ2MTQuMmMwLDQuOSwxLDguMiwzLDEwLjMsMS44LDEuOCw0LjcsMyw4LjIsM3M1LjYtLjQsNy0uOXYtOC4yYy0xLjEuMi0xLjguMy0zLjMuMy0zLjIsMC00LjMtMS45LTQuMy02LjF2LTEyLjZoNy43di04aC03Ljd2LTkuNGwtMTAuNiwyLjlaIi8+CiAgPHBhdGggY2xhc3M9InN0MSIgZD0iTTM3MC45LDg1LjUyYy44LjQsMiwuOCwzLjQuOCwzLDAsNC41LTEuNCw0LjUtMy40LDAtMS41LS44LTIuNi0yLjgtMy4zLTEuMy0uNS0xLjctLjctMS43LTEuMnMuNS0uOCwxLjItLjgsMS44LjMsMi4zLjZsLjYtMi4zYy0uNi0uMy0xLjctLjYtMy0uNi0yLjYsMC00LjMsMS41LTQuMywzLjUsMCwxLjIuOCwyLjQsMywzLjIsMS4yLjQsMS41LjcsMS41LDEuMnMtLjQuOS0xLjQuOS0yLjItLjQtMi44LS44bC0uNiwyLjMuMS0uMVpNMzY0LDc3LjYyYzEuNSwwLDIuMSwxLjYsMi4xLDMuMXMtLjgsMy4yLTIuMSwzLjItMi4yLTEuNC0yLjItMy4yLjYtMy4yLDIuMi0zLjJNMzY0LjEsNzUuMjJjLTMuNCwwLTUuNiwyLjItNS42LDUuNnMyLjQsNS40LDUuNSw1LjQsNS42LTEuOCw1LjYtNS42LTIuMi01LjQtNS40LTUuNE0zNDYuNCw4Ni4wMmgzLjN2LTYuMWMwLS4zLDAtLjYuMS0uOC4yLS42LjgtMS4yLDEuNy0xLjJzMS43LjksMS43LDIuM3Y1LjhoMy4zdi02LjJjMC0zLjEtMS42LTQuNS0zLjgtNC41cy0yLjgsMS0zLjMsMS43di0xLjVoLTN2MTAuNi0uMVpNMzQwLjcsODIuMjJ2LjZjLS4yLjctLjksMS4yLTEuNywxLjJzLTEuMy0uNC0xLjMtMS4yYzAtMS4yLDEuMy0xLjcsMy4xLTEuN3YxLjFoLS4xWk0zNDMuOCw3OS44MmMwLTIuNS0xLjEtNC42LTQuNi00LjZzLTMuNC41LTQuMS45bC42LDIuMWMuNy0uNCwxLjgtLjgsMi45LS44LDEuNiwwLDEuOS44LDEuOSwxLjQtMy43LjEtNi4yLDEuNC02LjIsNC4yczEuMywzLjIsMy40LDMuMiwyLjMtLjUsMy0xLjNsLjIsMS4xaDNjLS4xLS42LS4yLTEuNi0uMi0yLjV2LTMuN2guMVpNMzI1LjUsODAuMDJ2LS42Yy4yLS45LDEtMS42LDEuOS0xLjYsMS41LDAsMi4zLDEuMywyLjMsMi45cy0uOSwzLTIuMywzLTEuNy0uNy0xLjktMS41di0yLjJaTTMyMi4yLDgyLjkydjMuMWgyLjh2LTEuNWguMmMuNywxLjIsMS45LDEuNywzLjIsMS43LDIuNCwwLDQuOC0xLjksNC44LTUuNywwLTMuMi0xLjgtNS4zLTQuMy01LjNzLTIuNi42LTMuMiwxLjV2LTZoLTMuM3YxMi4yaC0uMlpNMzE0LjEsODYuMDJoMy4zdi02Yy4yLTEsMS0xLjcsMi4yLTEuN3MuNiwwLC45LDB2LTMuMWgtLjdjLTEsMC0yLjMuNi0yLjgsMi4ydi0xLjloLTIuOXYxMC42LS4xWk0zMTEuNCw3NS41MmgtMy4zdjYuM2MwLC4zLDAsLjUtLjEuNy0uMi41LS43LDEuMS0xLjYsMS4xcy0xLjctLjktMS43LTIuNXYtNS43aC0zLjN2Ni4yYzAsMy4zLDEuNiw0LjYsMy43LDQuNnMyLjktMS4xLDMuMy0xLjdsLjIsMS41aDIuOHYtMTAuNi4xWk0yODcuMiw4NS41MmMuOC40LDIsLjgsMy40LjgsMywwLDQuNS0xLjQsNC41LTMuNCwwLTEuNS0uOC0yLjYtMi44LTMuMy0xLjMtLjUtMS43LS43LTEuNy0xLjJzLjQtLjgsMS4yLS44LDEuOC4zLDIuMy42bC42LTIuM2MtLjYtLjMtMS43LS42LTMtLjYtMi42LDAtNC4zLDEuNS00LjMsMy41LDAsMS4yLjgsMi40LDMsMy4yLDEuMi40LDEuNS43LDEuNSwxLjJzLS40LjktMS40LjktMi4yLS40LTIuOC0uOGwtLjYsMi4zLjEtLjFaTTI4MC4zLDc3LjYyYzEuNSwwLDIuMSwxLjYsMi4xLDMuMXMtLjgsMy4yLTIuMSwzLjItMi4yLTEuNC0yLjItMy4yLjYtMy4yLDIuMi0zLjJNMjgwLjQsNzUuMjJjLTMuNCwwLTUuNiwyLjItNS42LDUuNnMyLjQsNS40LDUuNSw1LjQsNS42LTEuOCw1LjYtNS42LTIuMi01LjQtNS40LTUuNE0yNzIuNyw3NS41MmgtMy4zdjYuM2MwLC4zLDAsLjUtLjEuNy0uMi41LS43LDEuMS0xLjYsMS4xcy0xLjctLjktMS43LTIuNXYtNS43aC0zLjN2Ni4yYzAsMy4zLDEuNSw0LjYsMy43LDQuNnMyLjktMS4xLDMuMy0xLjd2MS41aDN2LTEwLjYuMVpNMjU2LjksODEuMzJ2LjhjLS4yLjktMSwxLjYtMS45LDEuNi0xLjQsMC0yLjItMS4xLTIuMi0yLjlzLjgtMywyLjMtMywxLjcuNywxLjksMS42djJsLS4xLS4xWk0yNTYuOSw3MC43MnY1LjdjLS41LS43LTEuNS0xLjItMi44LTEuMi0yLjUsMC00LjcsMi4xLTQuNyw1LjYsMCwzLjMsMiw1LjQsNC41LDUuNHMyLjctLjYsMy4zLTEuOHYxLjVoM3YtMTUuM2gtMy4zdi4xWk0yNDYuMiw3MC45MmwtMS45LDMuM2gyLjJsMi42LTMuM2gtMywuMVpNMjQ3LjMsNzUuNTJoLTMuM3YxMC41aDMuM3YtMTAuNVpNMjM0LjEsODUuNTJjLjguNCwyLC44LDMuNC44LDMsMCw0LjUtMS40LDQuNS0zLjQsMC0xLjUtLjgtMi42LTIuOC0zLjMtMS4zLS41LTEuNy0uNy0xLjctMS4ycy41LS44LDEuMi0uOCwxLjguMywyLjMuNmwuNi0yLjNjLS42LS4zLTEuNy0uNi0zLS42LTIuNiwwLTQuMywxLjUtNC4zLDMuNSwwLDEuMi44LDIuNCwzLDMuMiwxLjIuNCwxLjUuNywxLjUsMS4ycy0uNC45LTEuNC45LTIuMi0uNC0yLjgtLjhsLS42LDIuMy4xLS4xWk0yMjUuOCw3OS42MmMwLS45LjYtMi4xLDItMi4xczEuOSwxLjMsMS45LDIuMWgtMy45Wk0yMzIuNiw4MS44MmMwLS4yLjEtLjcuMS0xLjMsMC0yLjYtMS4zLTUuMy00LjctNS4zcy01LjMsMy01LjMsNS42LDIsNS40LDUuNiw1LjQsMi43LS4yLDMuOC0uN2wtLjQtMi4yYy0uOS4zLTEuOC41LTIuOS41cy0yLjktLjYtMy0yaDYuOFpNMjE1LjMsODYuMDJoMy4zdi02Yy4yLTEsMS0xLjcsMi4yLTEuN3MuNiwwLC45LDB2LTMuMWgtLjdjLTEsMC0yLjMuNi0yLjgsMi4ydi0xLjloLTIuOXYxMC42LS4xWk0yMDIuMSw3OS42MmMwLS45LjYtMi4xLDItMi4xczEuOSwxLjMsMS45LDIuMWgtMy45Wk0yMDguOSw4MS44MmMwLS4yLjEtLjcuMS0xLjMsMC0yLjYtMS4zLTUuMy00LjctNS4zcy01LjMsMy01LjMsNS42LDIsNS40LDUuNiw1LjQsMi43LS4yLDMuOC0uN2wtLjQtMi4yYy0uOS4zLTEuOC41LTIuOS41cy0yLjktLjYtMy0yaDYuOFpNMTkzLjcsODEuMzJ2LjhjLS4yLjktMSwxLjYtMS45LDEuNi0xLjQsMC0yLjItMS4xLTIuMi0yLjlzLjgtMywyLjMtMywxLjcuNywxLjksMS42djJsLS4xLS4xWk0xOTMuNyw3MC43MnY1LjdjLS41LS43LTEuNS0xLjItMi44LTEuMi0yLjUsMC00LjcsMi4xLTQuNyw1LjYsMCwzLjMsMiw1LjQsNC41LDUuNHMyLjYtLjYsMy4zLTEuOHYxLjVoM3YtMTUuM2gtMy4zdi4xWk0xNzQuOSw3Ny42MmMxLjUsMCwyLjEsMS42LDIuMSwzLjFzLS44LDMuMi0yLjEsMy4yLTIuMi0xLjQtMi4yLTMuMi42LTMuMiwyLjItMy4yTTE3NSw3NS4yMmMtMy40LDAtNS42LDIuMi01LjYsNS42czIuNCw1LjQsNS41LDUuNCw1LjYtMS44LDUuNi01LjYtMi4yLTUuNC01LjQtNS40TTE2MS4yLDc0LjAyYzAtLjYuMi0xLC41LTFzLjQuMS44LjNjLjUuMi45LjUsMS41LjUsMS4xLDAsMS44LS44LDEuOC0yLjhoLTEuNWMwLC44LS4yLjktLjYuOXMtLjYtLjItLjktLjRjLS40LS4yLS45LS40LTEuNC0uNC0xLjEsMC0xLjgsMS0xLjgsMi44aDEuNnYuMVpNMTY0LjIsODIuMjJ2LjZjLS4yLjctLjksMS4yLTEuNywxLjJzLTEuMy0uNC0xLjMtMS4yYzAtMS4yLDEuMy0xLjcsMy4xLTEuN3YxLjFoLS4xWk0xNjcuMyw3OS44MmMwLTIuNS0xLjEtNC42LTQuNi00LjZzLTMuNC41LTQuMS45bC42LDIuMWMuNy0uNCwxLjgtLjgsMi45LS44LDEuNiwwLDEuOS44LDEuOSwxLjQtMy43LjEtNi4yLDEuNC02LjIsNC4yczEuMywzLjIsMy40LDMuMiwyLjMtLjUsMy0xLjNsLjIsMS4xaDNjLS4xLS42LS4yLTEuNi0uMi0yLjV2LTMuN2guMVpNMTUxLjEsNzMuNTJ2MmgtMS40djIuNGgxLjR2NC4zYzAsMS41LjMsMi41LjksMy4xLjUuNSwxLjQuOSwyLjUuOXMxLjctLjEsMi4xLS4zdi0yLjVoLTFjLTEsMC0xLjMtLjYtMS4zLTEuOXYtMy44aDIuM3YtMi40aC0yLjN2LTIuOGwtMy4yLjl2LjFaTTE0MC43LDg1LjUyYy44LjQsMiwuOCwzLjQuOCwzLDAsNC41LTEuNCw0LjUtMy40LDAtMS41LS44LTIuNi0yLjgtMy4zLTEuMy0uNS0xLjctLjctMS43LTEuMnMuNS0uOCwxLjMtLjgsMS44LjMsMi4zLjZsLjYtMi4zYy0uNi0uMy0xLjctLjYtMy0uNi0yLjYsMC00LjMsMS41LTQuMywzLjUsMCwxLjIuOCwyLjQsMywzLjIsMS4yLjQsMS41LjcsMS41LDEuMnMtLjQuOS0xLjQuOS0yLjItLjQtMi44LS44bC0uNiwyLjN2LS4xWk0xMzIuNCw3OS42MmMwLS45LjYtMi4xLDItMi4xczEuOSwxLjMsMS45LDIuMWgtMy45Wk0xMzkuMiw4MS44MmMwLS4yLjEtLjcuMS0xLjMsMC0yLjYtMS4zLTUuMy00LjctNS4zcy01LjMsMy01LjMsNS42LDIsNS40LDUuNiw1LjQsMi43LS4yLDMuOC0uN2wtLjQtMi4yYy0uOS4zLTEuOC41LTIuOS41cy0yLjktLjYtMy0yaDYuOFpNMTI0LDgxLjMyYzAsLjMsMCwuNi0uMS45LS4yLjgtLjksMS4zLTEuNywxLjMtMS40LDAtMi4xLTEuMi0yLjEtMi44cy45LTMsMi4yLTMsMS41LjYsMS44LDEuNHYyLjFsLS4xLjFaTTEyNy4zLDc4LjYydi0zLjFoLTIuOHYxLjNoLS4yYy0uNS0uOS0xLjQtMS41LTIuOS0xLjUtMi42LDAtNC44LDIuMi00LjgsNS42czEuOSw1LjEsNC41LDUuMSwyLjItLjUsMi44LTEuNHYuN2MwLDItMS4yLDIuOC0yLjcsMi44cy0yLjQtLjQtMy4xLS44bC0uNiwyLjVjLjkuNSwyLjQuOCwzLjguOHMzLjEtLjMsNC4zLTEuM2MxLjItMS4xLDEuNi0yLjcsMS42LTQuN3YtNS45bC4xLS4xWiIvPgo8L3N2Zz4=');
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+  }
+
+  /* BADGE */
+  .badge{
+    background:rgba(0,88,61,.08);
+    border:1px solid rgba(0,88,61,.2);
+    border-radius:20px;
+    padding:5px 16px;
+    margin-bottom:8px;
+  }
+  .badge-text{
+    font-size:11px;
+    font-weight:700;
+    color:var(--brand-dark);
+    letter-spacing:2px;
+    text-transform:uppercase;
+  }
+
+  /* TITLE */
+  .title{
+    font-size:42px;
+    font-weight:800;
+    color:var(--brand-dark);
+    line-height:1;
+    margin-bottom:12px;
+  }
+  .title-highlight{color:var(--brand);}
+
+  /* TEXT */
+  .subtitle{
+    font-size:16px;
+    color:var(--muted);
+    max-width:360px;
+    line-height:1.6;
+    text-align:center;
+    margin-bottom:24px;
+  }
+
+  /* BUTTON */
+  .btn{
+    font-family:'Outfit',sans-serif;
+    font-size:17px;
+    font-weight:700;
+    background:var(--brand-dark);
+    color:#fff;
+    border:none;
+    border-radius:16px;
+    padding:16px 48px;
+    cursor:pointer;
+    transition:all .2s;
+    box-shadow:0 4px 12px rgba(0,88,61,.2);
+  }
+  .btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(0,88,61,.3);
+  }
+  .btn:active{transform:translateY(0);}
+  .btn:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .btn-secondary{
+    background:var(--surface);
+    color:var(--brand-dark);
+    border:2px solid var(--brand-dark);
+  }
+
+  /* DIFFICULTY CARDS */
+  .difficulty-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:16px;
+    width:100%;
+    max-width:460px;
+    margin:24px 0;
+  }
+
+  .diff-card{
+    background:var(--surface);
+    border:3px solid transparent;
+    border-radius:20px;
+    padding:24px 20px;
+    cursor:pointer;
+    transition:all .3s;
+    text-align:center;
+  }
+  .diff-card:hover{
+    transform:translateY(-4px);
+    border-color:var(--brand);
+    box-shadow:0 8px 24px rgba(141,198,63,.15);
+  }
+  .diff-card.selected{
+    border-color:var(--brand-dark);
+    background:rgba(141,198,63,.1);
+  }
+
+  .diff-emoji{
+    font-size:48px;
+    margin-bottom:12px;
+  }
+  .diff-label{
+    font-size:18px;
+    font-weight:700;
+    color:var(--brand-dark);
+    margin-bottom:4px;
+  }
+  .diff-age{
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* QUIZ CONTAINER */
+  .quiz-container{
+    width:100%;
+    max-width:540px;
+    background:var(--surface);
+    border-radius:24px;
+    padding:32px;
+    box-shadow:0 8px 32px rgba(0,0,0,.08);
+  }
+
+  /* PROGRESS */
+  .progress-bar{
+    height:8px;
+    background:var(--surface2);
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:24px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--brand),var(--brand-dark));
+    transition:width .4s;
+    border-radius:8px;
+  }
+
+  /* QUESTION */
+  .question-num{
+    font-size:14px;
+    font-weight:600;
+    color:var(--brand-dark);
+    margin-bottom:12px;
+  }
+  .question-text{
+    font-size:22px;
+    font-weight:700;
+    color:var(--text);
+    line-height:1.4;
+    margin-bottom:16px;
+  }
+  .question-emoji{
+    font-size:72px;
+    text-align:center;
+    margin:20px 0;
+  }
+
+  /* OPTIONS */
+  .options{
+    display:grid;
+    gap:12px;
+    margin:24px 0;
+  }
+
+  .option{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:#fff;
+    border:3px solid var(--surface2);
+    border-radius:16px;
+    padding:16px 20px;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .option:hover:not(.disabled){
+    border-color:var(--brand);
+    transform:translateX(4px);
+  }
+  .option.correct{
+    border-color:var(--green);
+    background:rgba(58,125,30,.1);
+  }
+  .option.incorrect{
+    border-color:var(--red);
+    background:rgba(220,38,38,.1);
+  }
+  .option.disabled{
+    cursor:not-allowed;
+    opacity:.7;
+  }
+
+  .option-icon{
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    flex-shrink:0;
+  }
+  .icon-amarelo{background:#FFD700;}
+  .icon-azul{background:#2196F3;color:#fff;}
+  .icon-verde{background:#4CAF50;color:#fff;}
+  .icon-vermelho{background:#DC2626;color:#fff;}
+  .icon-castanho{background:#795548;color:#fff;}
+
+  .option-text{
+    flex:1;
+    font-size:16px;
+    font-weight:600;
+    color:var(--text);
+  }
+
+  /* FEEDBACK */
+  .feedback{
+    background:var(--surface);
+    border-radius:16px;
+    padding:16px;
+    margin-top:20px;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.correct{
+    background:rgba(58,125,30,.15);
+    border-left:4px solid var(--green);
+  }
+  .feedback.incorrect{
+    background:rgba(220,38,38,.15);
+    border-left:4px solid var(--red);
+  }
+  .feedback strong{
+    display:block;
+    margin-bottom:8px;
+    font-size:16px;
+  }
+
+  /* RESULTS */
+  .score-circle{
+    width:200px;
+    height:200px;
+    border-radius:50%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 24px;
+    box-shadow:0 8px 32px rgba(0,0,0,.15);
+  }
+  .score-percentage{
+    font-size:56px;
+    font-weight:800;
+    color:#fff;
+  }
+  .score-label{
+    font-size:14px;
+    font-weight:600;
+    color:rgba(255,255,255,.9);
+    margin-top:4px;
+  }
+
+  .performance-msg{
+    font-size:28px;
+    font-weight:800;
+    color:var(--text);
+    text-align:center;
+    margin-bottom:24px;
+  }
+
+  .stats-box{
+    background:var(--surface);
+    border-radius:16px;
+    padding:20px;
+    margin:20px 0;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid var(--surface2);
+  }
+  .stat-row:last-child{border:none;}
+  .stat-label{
+    font-size:15px;
+    color:var(--muted);
+  }
+  .stat-value{
+    font-size:15px;
+    font-weight:700;
+    color:var(--brand-dark);
+  }
+
+  .eco-tip{
+    background:rgba(141,198,63,.1);
+    border-left:4px solid var(--brand);
+    border-radius:12px;
+    padding:16px;
+    margin:20px 0;
+  }
+  .eco-tip strong{
+    display:block;
+    color:var(--brand-dark);
+    font-size:15px;
+    margin-bottom:8px;
+  }
+  .eco-tip p{
+    color:var(--text);
+    font-size:14px;
+    line-height:1.5;
+  }
+
+  .btn-group{
+    display:grid;
+    gap:12px;
+    margin-top:24px;
+  }
+
+  @media (max-width:480px){
+    .title{font-size:36px;}
+    .quiz-container{padding:24px 20px;}
+    .question-text{font-size:19px;}
+    .question-emoji{font-size:56px;}
+    .score-circle{width:160px;height:160px;}
+    .score-percentage{font-size:44px;}
+    .performance-msg{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="logo-trato"></div>
+  <div class="badge">
+    <span class="badge-text">Protótipo · Em Desenvolvimento</span>
+  </div>
+  <div class="title">Eco<span class="title-highlight">Quiz</span></div>
+  <p class="subtitle">Testa os teus conhecimentos sobre reciclagem e separação de resíduos. Aprende de forma divertida!</p>
+  <button class="btn" onclick="showScreen('start')">Começar →</button>
+</div>
+
+<!-- START -->
+<div id="start" class="screen">
+  <div class="logo-trato"></div>
+  <div class="title">Escolhe o<br>teu <span class="title-highlight">Nível</span></div>
+  
+  <div class="difficulty-grid">
+    <div class="diff-card" onclick="selectDifficulty('facil',this)">
+      <div class="diff-emoji">🌱</div>
+      <div class="diff-label">Fácil</div>
+      <div class="diff-age">8-11 anos</div>
+    </div>
+    <div class="diff-card" onclick="selectDifficulty('medio',this)">
+      <div class="diff-emoji">🌿</div>
+      <div class="diff-label">Médio</div>
+      <div class="diff-age">12-15 anos</div>
+    </div>
+    <div class="diff-card" onclick="selectDifficulty('dificil',this)">
+      <div class="diff-emoji">🌳</div>
+      <div class="diff-label">Difícil</div>
+      <div class="diff-age">16-18 anos</div>
+    </div>
+  </div>
+
+  <button class="btn" id="startQuizBtn" disabled onclick="startQuiz()">Iniciar Quiz</button>
+  <button class="btn btn-secondary" onclick="showScreen('splash')" style="margin-top:12px;">← Voltar</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-container">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="question-num" id="questionNum"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="question-emoji" id="questionEmoji"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn" id="nextBtn" style="display:none;width:100%;" onclick="nextQuestion()">Próxima Pergunta</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="quiz-container">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-percentage" id="scorePercentage"></div>
+      <div class="score-label">Pontuação</div>
+    </div>
+
+    <div class="performance-msg" id="ecoTitle" style="font-size:26px;font-weight:800;color:var(--brand-dark);margin-bottom:12px;line-height:1.3;"></div>
+    <div class="performance-msg" id="performanceMsg" style="font-size:19px;font-weight:600;color:var(--text);"></div>
+
+    <div class="stats-box">
+      <div class="stat-row">
+        <span class="stat-label">Respostas Corretas</span>
+        <span class="stat-value" id="correctCount"></span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Respostas Erradas</span>
+        <span class="stat-value" id="wrongCount"></span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Total de Perguntas</span>
+        <span class="stat-value" id="totalCount"></span>
+      </div>
+    </div>
+
+    <div class="eco-tip" id="ecoTip"></div>
+
+    <div class="btn-group">
+      <button class="btn" onclick="restartQuiz()">Jogar Novamente</button>
+      <button class="btn btn-secondary" onclick="showScreen('start')">Mudar Nível</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// QUESTIONS DATABASE
+const questionBank = {
+  facil: [
+    {
+      question: "Onde deves colocar uma garrafa de plástico vazia?",
+      emoji: "🍾",
+      options: [
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: true },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false }
+      ],
+      explanation: "As garrafas de plástico vão para o ecoponto amarelo porque são embalagens!"
+    },
+    {
+      question: "Uma caixa de cereais vazia vai para onde?",
+      emoji: "📦",
+      options: [
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: true },
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false }
+      ],
+      explanation: "As caixas de cartão vão para o ecoponto azul!"
+    },
+    {
+      question: "Onde colocas um frasco de vidro de compotas?",
+      emoji: "🫙",
+      options: [
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: true },
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: false },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false }
+      ],
+      explanation: "Frascos de vidro vão sempre para o ecoponto verde!"
+    },
+    {
+      question: "As cascas de fruta vão para onde?",
+      emoji: "🍌",
+      options: [
+        { text: "Saco Verde (Biorresíduos)", icon: "🌱", color: "castanho", correct: true },
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: false },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false }
+      ],
+      explanation: "Restos de comida vão para o saco verde dos biorresíduos! 'Já lanchou? Deixe o resto connosco!'"
+    },
+    {
+      question: "Um jornal velho vai para qual ecoponto?",
+      emoji: "📰",
+      options: [
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: true },
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false }
+      ],
+      explanation: "Jornais e revistas vão para o ecoponto azul do papel e cartão!"
+    },
+    {
+      question: "Uma lata de refrigerante vazia vai para onde?",
+      emoji: "🥫",
+      options: [
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: true },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false }
+      ],
+      explanation: "Latas de metal vão para o ecoponto amarelo das embalagens!"
+    },
+    {
+      question: "Restos de comida cozinhada vão para onde?",
+      emoji: "🍝",
+      options: [
+        { text: "Saco Verde (Biorresíduos)", icon: "🌱", color: "castanho", correct: true },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: false },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false }
+      ],
+      explanation: "Todos os restos de comida vão para o saco verde!"
+    },
+    {
+      question: "Um pacote de leite vazio (Tetra Pak) vai para onde?",
+      emoji: "🥛",
+      options: [
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: true },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false }
+      ],
+      explanation: "Embalagens Tetra Pak vão para o amarelo porque são embalagens mistas!"
+    }
+  ],
+  medio: [
+    {
+      question: "Pilhas usadas devem ser colocadas onde?",
+      emoji: "🔋",
+      options: [
+        { text: "Pilhão (ponto de recolha específico)", icon: "⚡", color: "vermelho", correct: true },
+        { text: "Ecoponto Amarelo", icon: "📦", color: "amarelo", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecocentro", icon: "♻️", color: "verde", correct: false }
+      ],
+      explanation: "Pilhas têm componentes tóxicos e devem ir para o Pilhão!"
+    },
+    {
+      question: "Óleo alimentar usado deve ser:",
+      emoji: "🛢️",
+      options: [
+        { text: "Levado ao Oleão", icon: "💧", color: "amarelo", correct: true },
+        { text: "Deitado no lava-loiça", icon: "🚰", color: "azul", correct: false },
+        { text: "Colocado no lixo comum", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Guardado em casa", icon: "🏠", color: "verde", correct: false }
+      ],
+      explanation: "O óleo alimentar nunca deve ir para o esgoto! Leva-o ao Oleão para reciclagem."
+    },
+    {
+      question: "Qual destes NÃO vai para o ecoponto amarelo?",
+      emoji: "❓",
+      options: [
+        { text: "Fraldas usadas", icon: "👶", color: "vermelho", correct: true },
+        { text: "Latas de conserva", icon: "🥫", color: "amarelo", correct: false },
+        { text: "Embalagens de iogurte", icon: "🥛", color: "amarelo", correct: false },
+        { text: "Garrafas de plástico", icon: "🍾", color: "amarelo", correct: false }
+      ],
+      explanation: "Fraldas vão para o lixo indiferenciado, nunca para o amarelo!"
+    },
+    {
+      question: "Um espelho partido deve ir para:",
+      emoji: "🪞",
+      options: [
+        { text: "Ecocentro ou lixo indiferenciado (embrulhado)", icon: "♻️", color: "verde", correct: true },
+        { text: "Ecoponto Verde (Vidro)", icon: "🍷", color: "verde", correct: false },
+        { text: "Ecoponto Amarelo", icon: "📦", color: "amarelo", correct: false },
+        { text: "Ecoponto Azul", icon: "📄", color: "azul", correct: false }
+      ],
+      explanation: "Espelhos, louças e cerâmicas não vão para o vidrão! Têm composição diferente."
+    },
+    {
+      question: "Cascas de ovo vão para:",
+      emoji: "🥚",
+      options: [
+        { text: "Saco Verde (Biorresíduos)", icon: "🌱", color: "castanho", correct: true },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecoponto Amarelo", icon: "📦", color: "amarelo", correct: false },
+        { text: "Compostagem caseira apenas", icon: "🪴", color: "verde", correct: false }
+      ],
+      explanation: "Cascas de ovo são matéria orgânica e vão para o saco verde!"
+    },
+    {
+      question: "Papel de alumínio usado vai para:",
+      emoji: "🔆",
+      options: [
+        { text: "Ecoponto Amarelo (Embalagens)", icon: "📦", color: "amarelo", correct: true },
+        { text: "Ecoponto Azul (Papel)", icon: "📄", color: "azul", correct: false },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Ecocentro", icon: "♻️", color: "verde", correct: false }
+      ],
+      explanation: "Papel de alumínio é uma embalagem de metal e vai para o amarelo!"
+    },
+    {
+      question: "Rolhas de cortiça devem ser:",
+      emoji: "🍾",
+      options: [
+        { text: "Colocadas em contentores específicos (Green Cork)", icon: "🌳", color: "castanho", correct: true },
+        { text: "Ecoponto Azul", icon: "📄", color: "azul", correct: false },
+        { text: "Saco Verde", icon: "🌱", color: "castanho", correct: false },
+        { text: "Ecoponto Verde", icon: "🍷", color: "verde", correct: false }
+      ],
+      explanation: "Rolhas de cortiça têm recolha específica para valorização!"
+    },
+    {
+      question: "Cápsulas de café de alumínio vão para:",
+      emoji: "☕",
+      options: [
+        { text: "Ecoponto Amarelo (após remover o café)", icon: "📦", color: "amarelo", correct: true },
+        { text: "Lixo Indiferenciado", icon: "🗑️", color: "vermelho", correct: false },
+        { text: "Saco Verde", icon: "🌱", color: "castanho", correct: false },
+        { text: "Ecocentro", icon: "♻️", color: "verde", correct: false }
+      ],
+      explanation: "Cápsulas de alumínio (vazias) vão para o amarelo!"
+    }
+  ],
+  dificil: [
+    {
+      question: "Embalagens com o símbolo Ponto Verde significam que:",
+      emoji: "♻️",
+      options: [
+        { text: "A empresa paga para a reciclagem dessas embalagens", icon: "💰", color: "verde", correct: true },
+        { text: "A embalagem é 100% reciclável", icon: "✅", color: "azul", correct: false },
+        { text: "A embalagem é feita de material reciclado", icon: "🔄", color: "amarelo", correct: false },
+        { text: "A embalagem é biodegradável", icon: "🌱", color: "castanho", correct: false }
+      ],
+      explanation: "O Ponto Verde indica que a empresa aderiu ao sistema integrado de gestão de resíduos (SPV)."
+    },
+    {
+      question: "Qual o tempo aproximado de decomposição de uma garrafa de vidro?",
+      emoji: "🍾",
+      options: [
+        { text: "4000 anos ou mais", icon: "⏳", color: "verde", correct: true },
+        { text: "100 anos", icon: "📅", color: "azul", correct: false },
+        { text: "500 anos", icon: "📆", color: "amarelo", correct: false },
+        { text: "1000 anos", icon: "🕐", color: "vermelho", correct: false }
+      ],
+      explanation: "O vidro pode levar mais de 4000 anos a degradar-se, por isso reciclar é essencial!"
+    },
+    {
+      question: "O processo de digestão anaeróbia na Tratolixo produz:",
+      emoji: "⚡",
+      options: [
+        { text: "Biogás (metano) e composto", icon: "💨", color: "verde", correct: true },
+        { text: "Apenas eletricidade", icon: "⚡", color: "amarelo", correct: false },
+        { text: "Apenas composto", icon: "🌱", color: "castanho", correct: false },
+        { text: "Plástico reciclado", icon: "♻️", color: "azul", correct: false }
+      ],
+      explanation: "A digestão anaeróbia transforma biorresíduos em biogás (energia) e composto orgânico!"
+    },
+    {
+      question: "Que percentagem de resíduos orgânicos representa no lixo doméstico em Portugal?",
+      emoji: "📊",
+      options: [
+        { text: "Cerca de 37%", icon: "📈", color: "castanho", correct: true },
+        { text: "Cerca de 15%", icon: "📉", color: "azul", correct: false },
+        { text: "Cerca de 50%", icon: "📊", color: "verde", correct: false },
+        { text: "Cerca de 25%", icon: "📈", color: "amarelo", correct: false }
+      ],
+      explanation: "Mais de 1/3 do lixo doméstico são restos de comida que podiam gerar energia!"
+    },
+    {
+      question: "A Tratolixo serve os municípios de:",
+      emoji: "🗺️",
+      options: [
+        { text: "Cascais, Mafra, Oeiras e Sintra", icon: "🏘️", color: "verde", correct: true },
+        { text: "Lisboa, Cascais, Oeiras e Sintra", icon: "🏛️", color: "azul", correct: false },
+        { text: "Cascais, Loures, Oeiras e Sintra", icon: "🏢", color: "amarelo", correct: false },
+        { text: "Mafra, Sintra, Loures e Torres Vedras", icon: "🏘️", color: "vermelho", correct: false }
+      ],
+      explanation: "A Tratolixo foi fundada em 1989 e serve Cascais, Mafra, Oeiras e Sintra!"
+    },
+    {
+      question: "Embalagens multicamada (como Tetra Pak) são difíceis de reciclar porque:",
+      emoji: "🥛",
+      options: [
+        { text: "Combinam cartão, plástico e alumínio", icon: "🔬", color: "amarelo", correct: true },
+        { text: "São muito grandes", icon: "📏", color: "azul", correct: false },
+        { text: "Contêm líquidos", icon: "💧", color: "vermelho", correct: false },
+        { text: "São feitas de materiais raros", icon: "💎", color: "verde", correct: false }
+      ],
+      explanation: "Tetra Pak mistura 3 materiais diferentes, mas podem ser recicladas no amarelo!"
+    },
+    {
+      question: "O composto 'Campoverde' produzido pela Tratolixo é:",
+      emoji: "🌱",
+      options: [
+        { text: "Aprovado para agricultura biológica", icon: "✅", color: "verde", correct: true },
+        { text: "Apenas para jardins urbanos", icon: "🏙️", color: "azul", correct: false },
+        { text: "Um fertilizante químico", icon: "⚗️", color: "vermelho", correct: false },
+        { text: "Combustível para veículos", icon: "🚗", color: "amarelo", correct: false }
+      ],
+      explanation: "O Campoverde é composto orgânico de alta qualidade, certificado para agricultura biológica!"
+    },
+    {
+      question: "Quantas pessoas a Tratolixo consegue abastecer com a energia produzida?",
+      emoji: "⚡",
+      options: [
+        { text: "Cerca de 23.000 pessoas", icon: "👥", color: "verde", correct: true },
+        { text: "Cerca de 5.000 pessoas", icon: "👤", color: "azul", correct: false },
+        { text: "Cerca de 50.000 pessoas", icon: "👨‍👩‍👧‍👦", color: "amarelo", correct: false },
+        { text: "Cerca de 100.000 pessoas", icon: "🏙️", color: "vermelho", correct: false }
+      ],
+      explanation: "A Tratolixo produz cerca de 30.000 MWh, suficiente para 23.000 pessoas!"
+    }
+  ]
+};
+
+// STATE
+let selectedDifficulty = '';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+
+// SONS usando Web Audio API
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+function playCorrectSound() {
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.frequency.value = 523.25; // C5
+  oscillator.type = 'sine';
+  
+  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.3);
+  
+  // Segundo tom
+  setTimeout(() => {
+    const osc2 = audioContext.createOscillator();
+    const gain2 = audioContext.createGain();
+    
+    osc2.connect(gain2);
+    gain2.connect(audioContext.destination);
+    
+    osc2.frequency.value = 659.25; // E5
+    osc2.type = 'sine';
+    
+    gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+    
+    osc2.start(audioContext.currentTime);
+    osc2.stop(audioContext.currentTime + 0.4);
+  }, 100);
+}
+
+function playWrongSound() {
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.frequency.value = 200;
+  oscillator.type = 'sawtooth';
+  
+  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.5);
+}
+
+// NAVIGATION
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// DIFFICULTY
+function selectDifficulty(level,el){
+  document.querySelectorAll('.diff-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDifficulty=level;
+  document.getElementById('startQuizBtn').disabled=false;
+}
+
+// START QUIZ
+function startQuiz(){
+  score=0;
+  currentIndex=0;
+  currentQuestions=shuffle([...questionBank[selectedDifficulty]]);
+  showScreen('quiz');
+  loadQuestion();
+}
+
+function restartQuiz(){
+  score=0;
+  currentIndex=0;
+  currentQuestions=shuffle([...questionBank[selectedDifficulty]]);
+  showScreen('quiz');
+  loadQuestion();
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+  answered=false;
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('feedback').classList.remove('show');
+  
+  const q=currentQuestions[currentIndex];
+  const progress=(currentIndex+1)/currentQuestions.length*100;
+  
+  document.getElementById('progress').style.width=progress+'%';
+  document.getElementById('questionNum').textContent=`Pergunta ${currentIndex+1} de ${currentQuestions.length}`;
+  document.getElementById('questionText').textContent=q.question;
+  document.getElementById('questionEmoji').textContent=q.emoji;
+  
+  const container=document.getElementById('options');
+  container.innerHTML='';
+  
+  // RANDOMIZAR OPÇÕES
+  const shuffledOptions = shuffle([...q.options]);
+  
+  shuffledOptions.forEach((opt,i)=>{
+    const div=document.createElement('div');
+    div.className='option';
+    div.innerHTML=`
+      <div class="option-icon icon-${opt.color}">${opt.icon}</div>
+      <div class="option-text">${opt.text}</div>
+    `;
+    div.onclick=()=>selectAnswer(div,opt,q);
+    container.appendChild(div);
+  });
+}
+
+// SELECT ANSWER
+function selectAnswer(el,opt,q){
+  if(answered)return;
+  answered=true;
+  
+  const all=document.querySelectorAll('.option');
+  all.forEach(o=>o.classList.add('disabled'));
+  
+  if(opt.correct){
+    score++;
+    el.classList.add('correct');
+    playCorrectSound();
+    showFeedback(true,q.explanation);
+  }else{
+    el.classList.add('incorrect');
+    playWrongSound();
+    all.forEach((o,i)=>{
+      const text = o.querySelector('.option-text').textContent;
+      const originalOpt = q.options.find(qOpt => qOpt.text === text);
+      if(originalOpt && originalOpt.correct) o.classList.add('correct');
+    });
+    showFeedback(false,q.explanation);
+  }
+  
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function showFeedback(correct,text){
+  const fb=document.getElementById('feedback');
+  fb.className='feedback show '+(correct?'correct':'incorrect');
+  fb.innerHTML=`<strong>${correct?'✅ Correto!':'❌ Incorreto!'}</strong><p>${text}</p>`;
+}
+
+// NEXT
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex<currentQuestions.length){
+    loadQuestion();
+  }else{
+    showResults();
+  }
+}
+
+// RESULTS
+function showResults(){
+  showScreen('results');
+  
+  const perc=Math.round(score/currentQuestions.length*100);
+  const circle=document.getElementById('scoreCircle');
+  
+  if(perc>=80){
+    circle.style.background='linear-gradient(135deg,#3a7d1e,#2d6318)';
+  }else if(perc>=60){
+    circle.style.background='linear-gradient(135deg,#B45309,#92420a)';
+  }else{
+    circle.style.background='linear-gradient(135deg,#DC2626,#b91c1c)';
+  }
+  
+  document.getElementById('scorePercentage').textContent=perc+'%';
+  document.getElementById('correctCount').textContent=score;
+  document.getElementById('wrongCount').textContent=currentQuestions.length-score;
+  document.getElementById('totalCount').textContent=currentQuestions.length;
+  
+  // TÍTULOS CRIATIVOS + MENSAGENS
+  let title='',msg='',emoji='';
+  
+  if(perc===100){
+    const titles=['Guardião do Planeta','Mestre da Reciclagem','Eco-Campeão','Herói Ambiental','Protetor Supremo'];
+    title=titles[Math.floor(Math.random()*titles.length)];
+    msg='Perfeito! És um verdadeiro Eco-Herói!';
+    emoji='🏆';
+  }
+  else if(perc>=90){
+    const titles=['Super Protetor Verde','Defensor Ecológico','Guardião Verde','Campeão Ambiental','Mestre Verde'];
+    title=titles[Math.floor(Math.random()*titles.length)];
+    msg='Excelente! Conheces muito bem a reciclagem!';
+    emoji='🌟';
+  }
+  else if(perc>=75){
+    const titles=['Protetor Verde','Amigo da Natureza','Explorador Ecológico','Guardião Júnior','Defensor Verde'];
+    title=titles[Math.floor(Math.random()*titles.length)];
+    msg='Muito bom! Estás no caminho certo!';
+    emoji='🌿';
+  }
+  else if(perc>=60){
+    const titles=['Aprendiz Verde','Eco-Estudante','Descobridor Ambiental','Explorador Verde','Guardião em Formação'];
+    title=titles[Math.floor(Math.random()*titles.length)];
+    msg='Bom trabalho! Continua a aprender!';
+    emoji='🌱';
+  }
+  else if(perc>=40){
+    const titles=['Eco-Curioso','Explorador em Formação','Aventureiro Verde','Iniciante Ecológico','Descobridor do Futuro'];
+    title=titles[Math.floor(Math.random()*titles.length)];
+    msg='Não está mal! Pratica mais um pouco!';
+    emoji='💪';
+  }
+  else{
+    const titles=['Semente do Futuro','Broto Promissor','Eco-Principiante','Futuro Protetor','Guardião de Amanhã'];
+    title=titles[Math.floor(Math.random()*titles.length)];
+    msg='Continua a estudar! Vais conseguir!';
+    emoji='📚';
+  }
+  
+  document.getElementById('ecoTitle').textContent=emoji+' "'+title.toUpperCase()+'"';
+  document.getElementById('performanceMsg').textContent=msg;
+  
+  const tips=[
+    'Sabias que reciclar 1 tonelada de papel salva 17 árvores? 🌳',
+    'Cada garrafa de vidro reciclada poupa energia suficiente para uma lâmpada de 100W durante 4 horas! 💡',
+    'Separar o lixo orgânico reduz em 50% o volume de resíduos no aterro! 🌱',
+    'A Tratolixo produz energia suficiente para abastecer 23.000 pessoas! ⚡',
+    'Reciclar uma lata de alumínio poupa 95% da energia necessária para produzir uma nova! ♻️',
+    'O composto Campoverde da Tratolixo é aprovado para agricultura biológica! 🌿',
+    'Uma garrafa de vidro pode levar mais de 4000 anos a decompor-se! 🍾',
+    'Os biorresíduos representam cerca de 37% do lixo doméstico em Portugal! 🍌'
+  ];
+  
+  const tip=tips[Math.floor(Math.random()*tips.length)];
+  document.getElementById('ecoTip').innerHTML=`<strong>💡 Sabias que...</strong><p>${tip}</p>`;
+}
+
+// UTIL
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// PWA
+if('serviceWorker'in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
